@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>脳トレ 漢字マッチ3</title>
+<style>
+body{
+  background:#f4f8ff;
+  font-family:"Yu Gothic","Hiragino Kaku Gothic ProN",sans-serif;
+  text-align:center;
+}
+h1{font-size:28px;}
+#game{
+  margin:auto;
+  width:360px;
+  height:360px;
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:4px;
+}
+.cell{
+  background:#ffffff;
+  border-radius:12px;
+  font-size:32px;
+  font-weight:bold;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  border:2px solid #ccc;
+  transition:0.2s;
+}
+.cell:hover{
+  background:#e8f0ff;
+}
+.selected{
+  border:3px solid #4a76ff;
+}
+#info{
+  margin-top:10px;
+  font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧠 漢字マッチ3 脳トレ</h1>
+
+<div id="game"></div>
+<div id="info">スコア：<span id="score">0</span></div>
+
+<script>
+const size = 6;
+const kanji = "記憶判断注意集中反応速度安心努力成功希望未来健康".split("");
+let grid = [];
+let selected = null;
+let score = 0;
+
+const game = document.getElementById("game");
+const scoreSpan = document.getElementById("score");
+
+function randKanji(){
+  return kanji[Math.floor(Math.random()*kanji.length)];
+}
+
+function init(){
+  grid=[];
+  for(let r=0;r<size;r++){
+    grid[r]=[];
+    for(let c=0;c<size;c++){
+      grid[r][c]=randKanji();
+    }
+  }
+  draw();
+  setTimeout(checkMatches,300);
+}
+
+function draw(){
+  game.innerHTML="";
+  for(let r=0;r<size;r++){
+    for(let c=0;c<size;c++){
+      const div=document.createElement("div");
+      div.className="cell";
+      div.textContent=grid[r][c];
+      div.onclick=()=>clickCell(r,c,div);
+      game.appendChild(div);
+    }
+  }
+}
+
+function clickCell(r,c,div){
+  if(!selected){
+    selected={r,c};
+    div.classList.add("selected");
+  } else {
+    swap(selected,{r,c});
+    selected=null;
+    draw();
+    setTimeout(checkMatches,200);
+  }
+}
+
+function swap(a,b){
+  const t=grid[a.r][a.c];
+  grid[a.r][a.c]=grid[b.r][b.c];
+  grid[b.r][b.c]=t;
+}
+
+function checkMatches(){
+  let mark=[...Array(size)].map(()=>Array(size).fill(false));
+
+  for(let r=0;r<size;r++){
+    let cnt=1;
+    for(let c=1;c<=size;c++){
+      if(c<size && grid[r][c]==grid[r][c-1]) cnt++;
+      else{
+        if(cnt>=3){
+          for(let k=0;k<cnt;k++) mark[r][c-1-k]=true;
+        }
+        cnt=1;
+      }
+    }
+  }
+
+  for(let c=0;c<size;c++){
+    let cnt=1;
+    for(let r=1;r<=size;r++){
+      if(r<size && grid[r][c]==grid[r-1][c]) cnt++;
+      else{
+        if(cnt>=3){
+          for(let k=0;k<cnt;k++) mark[r-1-k][c]=true;
+        }
+        cnt=1;
+      }
+    }
+  }
+
+  let removed=false;
+  for(let r=0;r<size;r++){
+    for(let c=0;c<size;c++){
+      if(mark[r][c]){
+        grid[r][c]="";
+        score+=5;
+        removed=true;
+      }
+    }
+  }
+
+  if(removed){
+    scoreSpan.textContent=score;
+    setTimeout(drop,200);
+  }
+}
+
+function drop(){
+  for(let c=0;c<size;c++){
+    let stack=[];
+    for(let r=size-1;r>=0;r--){
+      if(grid[r][c]) stack.push(grid[r][c]);
+    }
+    for(let r=size-1;r>=0;r--){
+      grid[r][c]=stack.shift()||randKanji();
+    }
+  }
+  draw();
+  setTimeout(checkMatches,300);
+}
+
+init();
+</script>
+
+</body>
+</html>
